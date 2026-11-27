@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10233f">
+  <title>JJP Maintenance Scheduler</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">JJP</div>
+    <div><div class="brand-title">JJP WORK SCHEDULER</div><div class="brand-subtitle" id="brandSubtitle">MAINTENANCE SCHEDULE</div></div>
+    <span class="offline-pill">● OFFLINE READY</span>
+  </header>
+  <main class="shell">
+    <section class="toolbar panel">
+      <div class="field"><label for="monthSelect">MONTH</label><select id="monthSelect"></select></div>
+      <div class="field"><label for="yearSelect">YEAR</label><input id="yearSelect" type="number" min="2000" max="2100"></div>
+      <div class="field"><label for="headerTitleInput">SCHEDULE HEADER</label><input id="headerTitleInput" type="text" maxlength="50" value="MAINTENANCE SCHEDULE"></div>
+      <div class="field view-field"><label>VIEW</label><div class="segmented"><button id="monthlyBtn" class="active" type="button">Monthly</button><button id="weeklyBtn" type="button">Weekly</button></div></div>
+      <div class="toolbar-actions"><button id="employeesBtn" class="btn secondary" type="button">Employees &amp; Day Off</button><button id="printBtn" class="btn secondary" type="button">Print Schedule</button><button id="pdfBtn" class="btn secondary" type="button">Download PDF</button><button id="csvBtn" class="btn primary" type="button">Download CSV</button></div>
+    </section>
+
+    <section id="settingsPanel" class="panel settings hidden">
+      <div class="section-heading"><div><h2>Employee settings</h2><p>Edit names and choose recurring weekly day-off days.</p></div><button id="closeSettings" class="icon-btn" aria-label="Close" type="button">✕</button></div>
+      <div id="employeeSettings" class="employee-settings"></div>
+      <p class="hint">Choose either 1 or 2 day-off weekdays per employee. These settings repeat every week. You can still edit individual shifts in the schedule.</p>
+    </section>
+
+    <section class="schedule-heading"><div class="schedule-heading-title"><h1 id="scheduleHeader">MAINTENANCE SCHEDULE</h1><p id="scheduleTitle">September 2026</p></div><div class="legend"><span><i class="work-dot"></i> Work shift</span><span><i class="off-dot"></i> Day off</span></div></section>
+    <div id="scheduleContainer" class="schedule-list"></div>
+    <footer><span>Changes save automatically on this device.</span><span id="saveStatus">Ready</span></footer>
+  </main>
+  <template id="weekTemplate"></template>
+  <script src="app.js"></script>
+</body>
+</html>
