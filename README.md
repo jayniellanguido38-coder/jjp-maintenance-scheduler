@@ -1,111 +1,163 @@
-JJP Maintenance Scheduler V2.4
+JJP Work Scheduler V2.4
 
-A lightweight, browser-based employee scheduling application developed by JJP.
+A Simple and Flexible Employee Scheduling System
 
-🌐 Live Website: https://jjp-maintenance-scheduler-vercel-re.vercel.app/
+🌐 Live Website: "https://jjp-scheduler-employee.vercel.app/" (https://jjp-scheduler-employee.vercel.app/)
 
 About the Project
 
-JJP Maintenance Scheduler is designed to make monthly and weekly employee scheduling easier. It allows users to manage employee names, work shifts, recurring days off, and export or print completed schedules.
+JJP Work Scheduler is a lightweight, responsive, browser-based employee scheduling application developed by JJP.
 
-No account or shared database is required.
+It helps businesses and organizations organize employee work schedules, manage weekly days off, edit work shifts, and generate printable monthly and weekly schedules.
+
+The application works on desktop and mobile devices without requiring an account or shared database.
 
 Features
 
 - Monthly and Weekly Schedule Views
 - Employee Management
 - Add and Delete Employees
+- Shared Employee List Across All Weeks
+- Customizable Schedule Header
 - Recurring 1 or 2 Days Off per Employee
-- Editable Daily IN and OUT Schedules
-- Individual DAY OFF Settings
+- Individual Daily Day-Off Settings
+- Editable IN and OUT Work Shifts
 - Automatic Local Saving
-- PDF Download
-- CSV Export
+- PDF Schedule Download
+- CSV Schedule Export
 - Print Schedule
-- Automatic Print Layout Adjustment
+- Long Bond Landscape Print Layout
+- Responsive Desktop and Mobile Interface
+- Offline-Ready Interface
 
 How to Use
 
 1. Open the Website
 
-Visit the official website:
+Visit the official JJP Work Scheduler:
 
-https://jjp-maintenance-scheduler-vercel-re.vercel.app/
+https://jjp-scheduler-employee.vercel.app/
+
+No registration or login is required.
 
 2. Select Month and Year
 
-- Choose the desired month.
+- Select the desired month.
 - Enter or select the year.
 - Customize the Schedule Header if needed.
 
 3. Add Employees
 
-1. Click Employee Menu.
+1. Open the Employee Menu.
 2. Select Add Employee.
 3. Enter the employee name in the new row.
 4. Repeat to add more employees.
 
-New employees automatically appear in all weekly sections of the selected month.
+New employees automatically appear in every weekly section of the selected month.
 
-4. Manage Employees and Days Off
+4. Delete Employees
 
-1. Open Employee Menu.
+1. Open the Employee Menu.
+2. Select Delete Employee.
+3. Enter the employee's exact name or row number.
+4. Confirm the deletion.
+
+Important: Deleting an employee also removes that employee's saved schedule entries.
+
+5. Manage Employees and Days Off
+
+1. Open the Employee Menu.
 2. Select Employees & Day Off.
 3. Edit employee names.
-4. Choose either 1 or 2 recurring day-off weekdays for each employee.
-5. Select the desired weekdays.
+4. Choose either 1 or 2 recurring days off per week.
+5. Select the preferred weekdays.
 
-The recurring day-off settings apply every week.
+Recurring day-off settings automatically apply every week.
 
-5. Set Work Schedules
+You can still change individual dates directly in the schedule.
+
+6. Set Work Schedules
 
 - Enter the employee's IN and OUT times.
-- Use 24-hour numbers when entering time.
+- Use 24-hour numeric input.
 - Example: Enter "14" for 2:00 PM.
+- Leave a time field blank if no time is assigned.
 - Click Set OFF to mark an individual date as DAY OFF.
 - Click DAY OFF to change it back to a work shift.
 
 Each week maintains its own editable shift entries.
 
-6. Monthly and Weekly Views
+7. Monthly and Weekly Views
 
 Use the Monthly and Weekly buttons to switch between schedule views.
 
-- Monthly: Displays the weeks covering the selected month.
-- Weekly: Displays an individual weekly schedule.
+Monthly View
 
-7. Download PDF
+- Displays all weekly sections covering the selected month.
+- Allows editing of the monthly schedule.
 
-1. Open Employee Menu.
+Weekly View
+
+- Displays one selected week.
+- Use the week selector to navigate between weeks.
+
+8. Download PDF
+
+1. Open the Employee Menu.
 2. Select Download PDF.
-3. The application generates a PDF schedule.
+3. The application generates and downloads the schedule.
 
-Monthly view exports the monthly schedule, while Weekly view exports the selected week.
+- Monthly View exports the monthly schedule.
+- Weekly View exports the selected week.
+- Only employees with entered names are included.
+- The PDF layout automatically adjusts to fit the schedule.
 
-8. Export CSV
+At least one employee name must be entered before exporting.
 
-1. Open Employee Menu.
+9. Export CSV
+
+1. Open the Employee Menu.
 2. Select Export CSV.
 3. Download the generated CSV file.
 
-The CSV contains dates, weekdays, employee names, IN, OUT, and work status.
+The CSV includes:
 
-9. Print Schedule
+- Date
+- Day
+- Employee Name
+- IN
+- OUT
+- Work Status
 
-1. Open Employee Menu.
+The export covers the selected month.
+
+10. Print Schedule
+
+1. Open the Employee Menu.
 2. Select Print Schedule.
 3. Choose your printer.
-4. Select your preferred paper size and print settings.
+4. Select the appropriate paper size and print settings.
 
-Only named employee rows are included in the print layout. Empty week sections are omitted.
+The print layout automatically:
+
+- Hides empty employee rows.
+- Removes weekly sections without named employees.
+- Adjusts the layout for Long Bond landscape printing.
+- Uses a compact one-page layout for up to five named employees.
+- Allows pagination when more than five employees are included.
 
 Data Storage and Privacy
 
-- Schedule information is saved automatically using browser localStorage.
-- Data remains on the current browser and device.
-- Sharing the website URL does not share employee records or schedules.
-- Clearing browser data may erase saved schedules.
-- Export PDF or CSV to keep a separate copy or share schedules.
+JJP Work Scheduler uses browser localStorage to save schedule information automatically.
+
+- No account is required.
+- No shared database is required.
+- Employee records and schedules are stored locally on the current browser and device.
+- Opening the same website on another device does not automatically transfer saved schedules.
+- Clearing browser data may erase saved information.
+- Use PDF or CSV exports to keep a separate copy or share schedules.
+
+Important: The website is online, but the employee data is stored locally on each device.
 
 Technology
 
@@ -117,8 +169,17 @@ Technology
 
 Version Information
 
+Application: JJP Work Scheduler
 Current Version: V2.4
-
-Developed by JJP Sportswear Apparel
+Developer: JJP Sportswear Apparel
+Hosting: Vercel
 
 © 2026 JJP. All Rights Reserved.
+
+---
+
+Official Website:
+https://jjp-scheduler-employee.vercel.app/
+
+GitHub Repository:
+https://github.com/jayniellanguido38-coder/jjp-maintenance-scheduler
