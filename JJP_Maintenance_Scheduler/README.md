@@ -14,3 +14,10 @@ Open `index.html` in a modern browser, or deploy this folder as a static site on
 
 ## Privacy note
 Data is stored in browser localStorage on the device being used. Sharing the website URL does not share employee names or schedules with other users/devices. Export PDF/CSV or print to share a completed schedule. Clearing browser data may erase locally saved schedules.
+
+
+## Version 2.4
+- Keeps the existing calendar-driven monthly layout, including all week blocks needed to cover the selected month.
+- Starts with three blank employee rows; adding or deleting an employee updates every displayed week because employee rows are generated from one shared employee list.
+- Print and PDF exports include named employee rows only and omit week sections with no named employees.
+- CSV export and the Employee Menu remain available.

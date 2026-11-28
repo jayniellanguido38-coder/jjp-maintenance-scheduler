@@ -36,3 +36,6 @@
 @media(max-width:760px){.employee-menu-wrap{flex:1}.employee-menu-trigger{width:100%}.employee-menu{left:0;right:auto;width:100%}}
 
 .employee-menu .menu-divider{height:1px;background:var(--line);margin:4px 2px}.employee-menu .print-menu-item{background:#edf4ff;border-color:#c9dcf5;color:#18365d}
+
+/* V2.4: hide blank employee rows and empty week sections in print output only. */
+@media print{.print-hide-row,.print-hide-week{display:none!important}}

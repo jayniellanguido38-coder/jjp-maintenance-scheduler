@@ -62,6 +62,7 @@
     table.querySelectorAll('[data-action="toggle-off"]').forEach(btn=>btn.addEventListener('click',()=>{const e=entry(Number(btn.dataset.emp),new Date(btn.dataset.date+'T12:00:00'));e.dayOff=false;save();render()}));
     table.querySelectorAll('[data-action="set-off"]').forEach(btn=>btn.addEventListener('click',()=>{const e=entry(Number(btn.dataset.emp),new Date(btn.dataset.date+'T12:00:00'));e.dayOff=true;e.in='';e.out='';delete e.inHour;delete e.outHour;save();render()}));
   }
+  function hasFilledEmployee(emp){return Boolean(emp && String(emp.name||'').trim());}
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function settings(){const root=$('employeeSettings');root.innerHTML='';state.employees.forEach((emp,i)=>{const card=document.createElement('div');card.className='employee-card';card.innerHTML=`<label>EMPLOYEE ${i+1} NAME</label><input type="text" maxlength="60" value="${escapeHtml(emp.name)}" data-name="${i}"><label>DAY OFF PER WEEK</label><select class="day-count" data-count="${i}"><option value="1">1 day off</option><option value="2">2 days off</option></select><label>CHOOSE DAY(S) OFF</label><div class="weekday-picks">${shortDays.map((d,di)=>`<label><input type="checkbox" data-day="${di}" data-emp="${i}" ${emp.offDays.includes(di)?'checked':''}>${d}</label>`).join('')}</div>`;card.querySelector('[data-count]').value=emp.offCount;root.append(card)});
     root.querySelectorAll('[data-name]').forEach(el=>el.addEventListener('change',()=>{const i=Number(el.dataset.name);state.employees[i].name=el.value.trim();save();render()}));
@@ -135,7 +136,24 @@
     }
     return {y,m,rows};
   }
-  $('printBtn').addEventListener('click',()=>{closeEmployeeMenu();save();window.print()});
+  function preparePrintRows(){
+    container.querySelectorAll('.week-card').forEach(card=>{
+      const rows=[...card.querySelectorAll('tbody tr')];
+      let visible=0;
+      rows.forEach(row=>{
+        const name=row.querySelector('.employee-name-input')?.value.trim()||'';
+        row.classList.toggle('print-hide-row',!name);
+        if(name)visible++;
+      });
+      card.classList.toggle('print-hide-week',visible===0);
+    });
+  }
+  window.addEventListener('beforeprint',preparePrintRows);
+  window.addEventListener('afterprint',()=>{
+    container.querySelectorAll('.print-hide-row').forEach(row=>row.classList.remove('print-hide-row'));
+    container.querySelectorAll('.print-hide-week').forEach(card=>card.classList.remove('print-hide-week'));
+  });
+  $('printBtn').addEventListener('click',()=>{closeEmployeeMenu();save();preparePrintRows();window.print()});
   $('csvBtn').addEventListener('click',()=>{
     closeEmployeeMenu();save();const {y,m,rows}=getMonthRows();
     const data=[['Date','Day','Employee','IN','OUT','Status'],...rows];
@@ -153,7 +171,10 @@
     for(let w=new Date(monthStart);w<=last;w.setDate(w.getDate()+7)){
       allWeeks.push(Array.from({length:7},(_,i)=>{const d=new Date(w);d.setDate(d.getDate()+i);return d;}));
     }
-    const weeks=view==='weekly'?[allWeeks[Math.min(window.selectedWeek||0,allWeeks.length-1)]]:allWeeks;
+    const namedEmployees=state.employees.map((emp,index)=>({emp,index})).filter(x=>hasFilledEmployee(x.emp));
+    const weeksToExport=view==='weekly'?[allWeeks[Math.min(window.selectedWeek||0,allWeeks.length-1)]]:allWeeks;
+    const weeks=weeksToExport.filter(dates=>namedEmployees.length>0 && dates.some(d=>d.getMonth()===m && d.getFullYear()===y));
+    if(!namedEmployees.length){alert('No filled employee rows to export. Please enter at least one employee name first.');return;}
     const esc=t=>String(t??'').normalize('NFKD').replace(/[^\x20-\x7E]/g,'');
     const pdfStr=t=>esc(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
     const W=842,H=595,margin=22;
@@ -167,7 +188,7 @@
     const nameW=112, x0=margin, dayW=(W-2*margin-nameW)/7;
     const headDay=Math.max(8,Math.min(11,blockH*.13));
     const dateH=Math.max(8,blockH*.12), inoutH=Math.max(8,blockH*.12);
-    const employeeCount=Math.max(1,state.employees.length);
+    const employeeCount=namedEmployees.length;
     const empH=(blockH-headDay-dateH-inoutH)/employeeCount;
     const fontEmp=Math.max(3.6,Math.min(8,empH*.43));
     const fontTime=Math.max(3.4,Math.min(7.2,empH*.34));
@@ -201,14 +222,15 @@
         c+=text(dx+dayW*.25-4,yy+Math.max(2,(inoutH-5)/2),Math.min(6.5,inoutH*.55),'IN',true);
         c+=text(dx+dayW*.72-6,yy+Math.max(2,(inoutH-5)/2),Math.min(6.5,inoutH*.55),'OUT',true);
       });
-      for(let r=0;r<state.employees.length;r++){
+      for(let r=0;r<namedEmployees.length;r++){
+        const employee=namedEmployees[r].emp, employeeIndex=namedEmployees[r].index;
         const rowY=yy-empH;
         c+=`0.55 G 0.45 w ${x0} ${rowY} ${W-2*margin} ${empH} re S 0 G\n`;
-        c+=text(xName+4,rowY+Math.max(2,(empH-fontEmp)/2),fontEmp,state.employees[r].name,true);
+        c+=text(xName+4,rowY+Math.max(2,(empH-fontEmp)/2),fontEmp,employee.name,true);
         dates.forEach((d,i)=>{
           const dx=x0+nameW+i*dayW;
           c+=`0.72 G 0.4 w ${dx.toFixed(2)} ${rowY.toFixed(2)} ${dayW.toFixed(2)} ${empH.toFixed(2)} re S 0 G\n`;
-          const e=entry(r,d),off=e.dayOff!==undefined?e.dayOff:isOff(state.employees[r],d);
+          const e=entry(employeeIndex,d),off=e.dayOff!==undefined?e.dayOff:isOff(employee,d);
           if(off){c+=`0.00 0.69 0.31 rg ${dx.toFixed(2)} ${rowY.toFixed(2)} ${dayW.toFixed(2)} ${empH.toFixed(2)} re f 0 g\n`;c+=`1 0 0 rg\n`;c+=text(dx+dayW/2-12,rowY+Math.max(2,(empH-fontTime)/2),fontTime,'DAY OFF',true);c+=`0 g\n`;}
           else {
             const ih=e.inHour!==undefined?e.inHour:legacyHour(e.in),oh=e.outHour!==undefined?e.outHour:legacyHour(e.out);
@@ -240,7 +262,7 @@
     out+=`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
     const suffix=view==='weekly'?'Weekly':'Monthly';
     downloadBlob(new Blob([out],{type:'application/pdf'}),`Maintenance-${suffix}-Schedule-${monthNames[m]}-${y}.pdf`);
-    $('saveStatus').textContent='One-page PDF download started';
+    $('saveStatus').textContent='Filtered one-page PDF download started';
   });
   render();
 })();
