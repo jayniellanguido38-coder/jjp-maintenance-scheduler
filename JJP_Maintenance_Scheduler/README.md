@@ -1,17 +1,16 @@
-# JJP Work Scheduler Web
+# JJP Maintenance Scheduler V2
 
-Offline-friendly browser app for the JJP maintenance schedule.
+A lightweight, browser-based employee scheduling tool. No account or shared database is required. Schedule data is saved locally in the current browser/device.
 
-## Run
-Open `index.html` in a browser, or serve this folder with a local static server.
+## V2 updates
+- One **Add Employee** button in the top toolbar.
+- New employees are added to the shared employee list and automatically appear in every weekly section of the selected month, including the weekly view.
+- Employee names remain synchronized across all weeks because they are managed from one employee list.
+- Each week keeps its own editable shift and day-off entries.
+- Existing monthly/weekly views, recurring day-off settings, CSV, PDF, and print features are retained.
 
-## Monthly PDF
-`Download PDF` exports the entire selected month to exactly one A4 landscape page. The PDF generator automatically adjusts weekly-table heights and text sizes for months that span four, five, or six calendar weeks. It keeps each weekly table complete and includes the schedule only.
+## Run locally
+Open `index.html` in a modern browser, or deploy this folder as a static site on Vercel.
 
-## Weekly PDF
-When Weekly view is selected, `Download PDF` exports only the selected Monday-Sunday week to one A4 landscape page.
-
-## CSV
-`Download CSV` exports schedule records for the selected month.
-
-Employee names, recurring days off, and individual shift entries are saved in this browser's local storage.
+## Privacy note
+Data is stored in browser localStorage on the device being used. Sharing the website URL does not share employee names or schedules with other users/devices. Export PDF/CSV or print to share a completed schedule. Clearing browser data may erase locally saved schedules.

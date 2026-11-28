@@ -68,7 +68,49 @@
     root.querySelectorAll('[data-count]').forEach(el=>el.addEventListener('change',()=>{const i=Number(el.dataset.count),emp=state.employees[i];emp.offCount=Number(el.value);while(emp.offDays.length<emp.offCount){const next=[0,1,2,3,4,5,6].find(d=>!emp.offDays.includes(d));emp.offDays.push(next)}emp.offDays=emp.offDays.slice(0,emp.offCount);save();settings();render()}));
     root.querySelectorAll('[data-day]').forEach(el=>el.addEventListener('change',()=>{const emp=state.employees[Number(el.dataset.emp)],day=Number(el.dataset.day);if(el.checked){if(emp.offDays.length>=emp.offCount){el.checked=false;return}emp.offDays.push(day)}else{emp.offDays=emp.offDays.filter(d=>d!==day)}save();render()}));
   }
-  $('employeesBtn').addEventListener('click',()=>{$('settingsPanel').classList.toggle('hidden');settings()});$('closeSettings').addEventListener('click',()=>$('settingsPanel').classList.add('hidden'));
+  const employeeMenu=$('employeeMenu'),employeeMenuBtn=$('employeeMenuBtn');
+  function closeEmployeeMenu(){employeeMenu.classList.add('hidden');employeeMenuBtn.setAttribute('aria-expanded','false')}
+  employeeMenuBtn.addEventListener('click',()=>{const opening=employeeMenu.classList.contains('hidden');employeeMenu.classList.toggle('hidden');employeeMenuBtn.setAttribute('aria-expanded',String(opening))});
+  document.addEventListener('click',ev=>{if(!ev.target.closest('.employee-menu-wrap'))closeEmployeeMenu()});
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeEmployeeMenu()});
+  $('addEmployeeBtn').addEventListener('click',()=>{
+    closeEmployeeMenu();
+    state.employees.push({name:'',offCount:1,offDays:[6]});
+    save();
+    render();
+    const inputs=container.querySelectorAll('input[data-employee-name]');
+    const last=inputs[inputs.length-1];
+    if(last){last.focus();last.scrollIntoView({behavior:'smooth',block:'center'});}
+    $('saveStatus').textContent='Employee added to all weeks';
+  });
+  $('deleteEmployeeBtn').addEventListener('click',()=>{
+    closeEmployeeMenu();
+    if(!state.employees.length){alert('There are no employees to delete.');return;}
+    const list=state.employees.map((emp,i)=>`${i+1}. ${emp.name.trim()||'(No name)'}`).join('\n');
+    const answer=prompt(`DELETE EMPLOYEE\n\nEnter the employee name OR row number to delete:\n\n${list}`);
+    if(answer===null)return;
+    const query=answer.trim();if(!query)return;
+    let index=-1;
+    if(/^\d+$/.test(query)){
+      const row=Number(query);if(row>=1&&row<=state.employees.length)index=row-1;
+    }else{
+      const matches=state.employees.map((emp,i)=>({emp,i})).filter(x=>x.emp.name.trim().toLocaleLowerCase()===query.toLocaleLowerCase());
+      if(matches.length===1)index=matches[0].i;
+      else if(matches.length>1){alert('More than one employee has that name. Please enter the row number instead.');return;}
+    }
+    if(index<0){alert('Employee not found. Please enter an exact employee name or a valid row number.');return;}
+    const employee=state.employees[index],displayName=employee.name.trim()||'(No name)';
+    if(!confirm(`Confirm delete?\n\nDelete employee: ${displayName}\nRow number: ${index+1}\n\nThis employee and their schedule entries will be removed from all weeks. This cannot be undone.`))return;
+    state.employees.splice(index,1);
+    Object.keys(state.entries||{}).forEach(dateKey=>{
+      const dayEntries=state.entries[dateKey]||{},remapped={};
+      Object.keys(dayEntries).forEach(oldKey=>{const oldIndex=Number(oldKey);if(!Number.isInteger(oldIndex)||oldIndex===index)return;remapped[oldIndex>index?oldIndex-1:oldIndex]=dayEntries[oldKey];});
+      state.entries[dateKey]=remapped;
+    });
+    save();render();if(!$('settingsPanel').classList.contains('hidden'))settings();
+    $('saveStatus').textContent=`Deleted ${displayName} (Row ${index+1})`;
+  });
+  $('employeesBtn').addEventListener('click',()=>{closeEmployeeMenu();$('settingsPanel').classList.toggle('hidden');settings()});$('closeSettings').addEventListener('click',()=>$('settingsPanel').classList.add('hidden'));
   $('monthlyBtn').addEventListener('click',()=>{view='monthly';window.selectedWeek=0;$('monthlyBtn').classList.add('active');$('weeklyBtn').classList.remove('active');render()});
   $('weeklyBtn').addEventListener('click',()=>{view='weekly';window.selectedWeek=0;$('weeklyBtn').classList.add('active');$('monthlyBtn').classList.remove('active');render()});
   $('headerTitleInput').addEventListener('input',()=>{state.headerTitle=$('headerTitleInput').value;const title=state.headerTitle.trim()||defaultHeader;$('scheduleHeader').textContent=title;$('brandSubtitle').textContent=title;save()});
@@ -93,9 +135,9 @@
     }
     return {y,m,rows};
   }
-  $('printBtn').addEventListener('click',()=>{save();window.print()});
+  $('printBtn').addEventListener('click',()=>{closeEmployeeMenu();save();window.print()});
   $('csvBtn').addEventListener('click',()=>{
-    save();const {y,m,rows}=getMonthRows();
+    closeEmployeeMenu();save();const {y,m,rows}=getMonthRows();
     const data=[['Date','Day','Employee','IN','OUT','Status'],...rows];
     const csv=data.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
     downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`Maintenance-Schedule-${monthNames[m]}-${y}.csv`);
@@ -104,7 +146,7 @@
   // Build a one-page A4 landscape PDF. Monthly view automatically compresses
   // table heights and typography to fit every week; weekly view exports one week.
   $('pdfBtn').addEventListener('click',()=>{
-    save();
+    closeEmployeeMenu();save();
     const y=Number(yearSelect.value),m=Number(monthSelect.value);
     const first=new Date(y,m,1),last=new Date(y,m+1,0),monthStart=mondayOf(first);
     const allWeeks=[];
@@ -125,9 +167,10 @@
     const nameW=112, x0=margin, dayW=(W-2*margin-nameW)/7;
     const headDay=Math.max(8,Math.min(11,blockH*.13));
     const dateH=Math.max(8,blockH*.12), inoutH=Math.max(8,blockH*.12);
-    const empH=(blockH-headDay-dateH-inoutH)/3;
-    const fontEmp=Math.max(5.2,Math.min(8,empH*.43));
-    const fontTime=Math.max(4.8,Math.min(7.2,empH*.34));
+    const employeeCount=Math.max(1,state.employees.length);
+    const empH=(blockH-headDay-dateH-inoutH)/employeeCount;
+    const fontEmp=Math.max(3.6,Math.min(8,empH*.43));
+    const fontTime=Math.max(3.4,Math.min(7.2,empH*.34));
     let c='';
     const pdfHeader=String(state.headerTitle||defaultHeader).trim()||defaultHeader;
     c+=text(Math.max(margin,W/2-pdfHeader.length*titleSize*.28),H-25,titleSize,pdfHeader,true);

@@ -20,3 +20,19 @@
 /* Strong green DAY OFF cells with clear red label */
 .off-cell{background:#00B050!important;color:#D00000!important}
 .off-cell button{color:#D00000!important;font-weight:900}
+
+.add-employee{background:#0b8a50!important;border-color:#0b8a50!important;color:#fff!important;font-weight:900}.add-employee:hover{filter:brightness(.94)}
+
+.delete-employee{background:#fff1f0!important;border-color:#e8aaa6!important;color:#b42318!important;font-weight:900}.delete-employee:hover{filter:brightness(.97)}
+
+/* Compact employee menu: Add, Delete and employee settings live under one button. */
+.employee-menu-wrap{position:relative;z-index:20}
+.employee-menu-trigger{min-width:155px;font-weight:800}
+.employee-menu{position:absolute;top:calc(100% + 7px);right:0;min-width:220px;padding:7px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #10233f26;display:grid;gap:5px;z-index:50}
+.employee-menu .menu-item{width:100%;text-align:left;border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:#fff;color:#253b57;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}
+.employee-menu .menu-item:hover{background:#f3f6fa}
+.employee-menu .menu-item.add-employee{background:#0b8a50!important;border-color:#0b8a50!important;color:#fff!important}
+.employee-menu .menu-item.delete-employee{background:#fff1f0!important;border-color:#e8aaa6!important;color:#b42318!important}
+@media(max-width:760px){.employee-menu-wrap{flex:1}.employee-menu-trigger{width:100%}.employee-menu{left:0;right:auto;width:100%}}
+
+.employee-menu .menu-divider{height:1px;background:var(--line);margin:4px 2px}.employee-menu .print-menu-item{background:#edf4ff;border-color:#c9dcf5;color:#18365d}
